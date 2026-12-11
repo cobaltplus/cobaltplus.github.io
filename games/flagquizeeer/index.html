@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flag Quizeeer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#d9d4c3;color:#111;font-family:Georgia,"Times New Roman",serif;display:flex;align-items:center;justify-content:center}
+#reset{position:fixed;top:6px;right:6px;font:10px Georgia,serif;padding:2px 6px;background:#ece9d8;border:1px solid #777;cursor:pointer}
+.box{width:min(540px,94vw);min-height:440px;background:#f4f1e4;border:3px double #333;padding:26px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+h1{margin:0;font-size:28px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;border-bottom:2px solid #333;padding-bottom:6px}
+h2{margin:0;font-size:20px;font-weight:normal;font-style:italic}
+button{font:bold 18px Georgia,serif;padding:8px 26px;background:#ece9d8;color:#111;border:2px outset #fff;cursor:pointer}
+button:active{border-style:inset}
+button.big{font-size:30px;padding:14px 50px}
+.diff{font-weight:bold;font-size:32px;min-height:76px;display:flex;align-items:center;justify-content:center;line-height:1.15;text-transform:uppercase}
+.EASY{color:#1b6b1b}.AVERAGE{color:#8a6d00}.HARD{color:#b34700}.SUP{color:#a00000;font-size:23px}
+.count{font-size:80px;font-weight:bold;line-height:1}
+.flag{width:100%;max-width:380px;height:240px;object-fit:contain;background:#fff;border:2px solid #333;padding:4px}
+.bar{width:100%;height:14px;border:2px inset #999;background:#fff}
+.bar i{display:block;height:100%;width:100%;background:#2b4a8b}
+input{width:100%;font:20px Georgia,serif;padding:8px;border:2px inset #999;background:#fff;text-align:center;outline:none}
+.hint{font-size:13px;color:#555}
+.times{font-size:52px;font-weight:bold;color:#a00000;letter-spacing:2px}
+.ans{font-size:32px;font-weight:bold}
+.ok{font-size:40px;font-weight:bold;color:#1b6b1b}
+.spin{width:70px;height:70px;border:8px solid #bbb;border-top-color:#333;border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.credit,.more{position:fixed;bottom:10px;font-weight:bold;font-size:16px;background:#f4f1e4;border:2px solid #333;padding:5px 10px;z-index:5}
+.credit{right:10px}
+.more{left:10px;text-align:left}
+.more a{color:#2b4a8b}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<button id="reset" title="Back to start">RESET</button>
+<div class="box" id="box"></div>
+<div class="credit">by Aybars Altun</div>
+<div class="more"><a href="https://cobaltplus.github.io/games" target="_blank" rel="noopener">cobaltplus.github.io/games</a> for more fun games!</div>
+
+<script>
+// ---------- Flag lists by difficulty ----------
+const TIERS={
+ EASY:"us tr gb de fr it es jp cn br ca au ru in mx kr eg gr nl se ar pt ch sa ua il dk nz ie pl at be cu id ir".split(" "),
+ // well known countries, but not the first ones that come to mind
+ AVERAGE:"no rs hr fi hu ro za ng ke ma pk th vn ph my sg cl co pe iq bg sk si ee lv lt is cz tn dz et gh tz ug ve ec uy".split(" "),
+ // easier "hard": North America, Asia, plus a few Europe/Middle East ones
+ HARD:"cr pa gt hn ni sv do jm tt bs bb ht bd lk np mm kh la mn af jo lb sy kw qa ae om ye bh tw uz kz kg tj tm az ge am by lu mt cy al mk ba me md bo py ly sd sn zm zw mz ao cm ci".split(" "),
+ // tiny island nations, small African and South American countries
+ SUP:"mv km st cv gw gq ss er dj bi rw mw ls sz bw na mg mu sc tl bn fj pg sb vu ws to ki nr tv mh fm pw tg bf ne ml td cf cg ga gm lr sl mr so gy sr bz gd kn lc vc dm ad li mc sm va bt ag bj gn kp".split(" ")
+};
+const NAMES={EASY:"Easy",AVERAGE:"Average",HARD:"Hard",SUP:"Supreme-Cruel Abyssal Unfair Doom Madness"};
+// probabilities (%)
+const WEIGHTS={HARD:35,SUP:30,AVERAGE:25,EASY:10};
+function pickDifficulty(){
+  let r=Math.random()*100,acc=0;
+  for(const k in WEIGHTS){acc+=WEIGHTS[k];if(r<acc)return k}
+  return "HARD";
+}
+const ALIAS={us:["usa","america","united states of america"],gb:["uk","england","britain","great britain"],kr:["korea"],cz:["czechia","czech republic"],ae:["uae"],ci:["ivory coast"],mk:["macedonia"],cg:["congo","republic of the congo"],tl:["east timor"],cv:["cape verde"],sz:["swaziland"],mm:["burma","myanmar"],tr:["turkey","turkiye"],st:["sao tome","sao tome and principe"],fm:["micronesia"],kn:["st kitts and nevis","saint kitts and nevis","st kitts"],lc:["st lucia"],vc:["st vincent","saint vincent","st vincent and the grenadines"],ba:["bosnia"],bs:["bahamas"],gm:["gambia"],va:["vatican","vatican city"]};
+
+// ---------- Helpers ----------
+const enN=new Intl.DisplayNames(['en'],{type:'region'});
+const trN=new Intl.DisplayNames(['tr'],{type:'region'});
+const norm=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[-–]/g,' ').replace(/^the /,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const nameEN=c=>{try{return enN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}};
+const nameTR=c=>{try{return trN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}};
+const accepted=c=>new Set([norm(nameEN(c)),norm(nameTR(c)),...(ALIAS[c]||[]).map(norm)]);
+
+const SRC=[
+ c=>`https://flagcdn.com/w640/${c}.png`,
+ c=>`https://flagcdn.com/w320/${c}.png`,
+ c=>`https://flagsapi.com/${c.toUpperCase()}/flat/64.png`,
+ c=>`https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${c}.svg`,
+ c=>`https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/${c}.svg`,
+ c=>`https://flagpedia.net/data/flags/w580/${c}.png`,
+ c=>`https://flagpedia.net/data/flags/normal/${c}.png`,
+ c=>`https://hatscripts.github.io/circle-flags/flags/${c}.svg`,
+ c=>`https://purecatamphetamine.github.io/country-flag-icons/3x2/${c.toUpperCase()}.svg`
+];
+function flagFail(img){
+  const c=img.dataset.c;let i=+img.dataset.i+1;
+  if(i<SRC.length){img.dataset.i=i;img.src=SRC[i](c)}
+  else{const d=document.createElement('div');d.className='flag';d.style.cssText='display:flex;align-items:center;justify-content:center;color:#a00;font-size:15px;padding:16px';d.innerHTML='Flag could not be loaded from the internet.<br>Check your connection and reload the page.';img.replaceWith(d)}
+}
+function flagImg(c,style=''){return `<img class="flag" alt="flag" data-c="${c}" data-i="0" style="${style}" src="${SRC[0](c)}" onerror="flagFail(this)">`}
+
+const box=document.getElementById('box');
+let timers=[],audio;
+function clearT(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
+function beep(f,d,type='sine',v=.2,when=0){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;
+  o.connect(g);g.connect(audio.destination);const t=audio.currentTime+when;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}
+}
+function timesUpSound(){for(let i=0;i<4;i++){beep(220,.25,'sawtooth',.25,i*.3);beep(165,.25,'square',.15,i*.3)}}
+
+// ---------- Screens ----------
+function home(){
+  clearT();
+  box.innerHTML=`<h1>Flag Quizeeer</h1><h2>Press ROLL to get a random difficulty</h2>
+  <button class="big" id="roll">ROLL</button>`;
+  document.getElementById('roll').onclick=roll;
+}
+
+function roll(){
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const final=pickDifficulty();
+  const keys=Object.keys(NAMES);
+  box.innerHTML=`<h1>Rolling...</h1><div class="spin"></div><div class="diff" id="d"></div>`;
+  const d=document.getElementById('d');let i=0;
+  const iv=setInterval(()=>{const k=keys[i++%keys.length];d.className='diff '+k;d.textContent=NAMES[k];beep(300+i*20,.05,'square',.05)},120);
+  timers.push(iv);
+  timers.push(setTimeout(()=>{clearInterval(iv);showDiff(final)},5000));
+}
+
+function showDiff(k){
+  box.innerHTML=`<h2>Difficulty:</h2><div class="diff ${k}">${NAMES[k]}</div><div class="count" id="cd">3</div>`;
+  beep(660,.3,'triangle',.25);
+  let n=3;const cd=document.getElementById('cd');
+  const iv=setInterval(()=>{n--;if(n>0){cd.textContent=n;beep(660,.2,'triangle',.25)}else{clearInterval(iv);beep(990,.4,'triangle',.3);play(k)}},1000);
+  timers.push(iv);
+}
+
+function play(k){
+  const list=TIERS[k];
+  const code=list[Math.floor(Math.random()*list.length)];
+  const ok=accepted(code);
+  box.innerHTML=`<div class="diff ${k}" style="min-height:0;font-size:${k==='SUP'?15:20}px">${NAMES[k]}</div>
+  ${flagImg(code)}
+  <div class="bar"><i id="bar"></i></div><div class="hint" id="tl">20 s</div>
+  <input id="in" placeholder="Which country?" autocomplete="off">
+  <div class="hint">Press Enter to guess. Type <b>shw</b> or triple-click the flag to show the answer.</div>`;
+  const inp=document.getElementById('in');inp.focus();
+  let done=false;const bar=document.getElementById('bar'),tl=document.getElementById('tl');
+  const t0=Date.now();
+  const iv=setInterval(()=>{
+    const left=20-(Date.now()-t0)/1000;
+    bar.style.width=Math.max(0,left/20*100)+'%';
+    tl.textContent=Math.max(0,Math.ceil(left))+' s';
+    if(left<=5&&left>0&&Math.abs(left-Math.round(left))<.06)beep(800,.08,'square',.08);
+    if(left<=0&&!done){done=true;clearInterval(iv);times()}
+  },100);
+  timers.push(iv);
+
+  function reveal(){
+    box.innerHTML=`<div class="hint">ANSWER</div><div class="ans">${nameEN(code)}</div>${flagImg(code)}
+    <button id="again">Roll again</button>`;
+    document.getElementById('again').onclick=home;
+  }
+  function times(){
+    timesUpSound();
+    box.innerHTML=`<div class="times">TIMES UP!</div>${flagImg(code,'opacity:.45')}
+    <div class="row"><button id="show">SHOW</button><button id="again">Roll again</button></div>`;
+    document.getElementById('show').onclick=reveal;
+    document.getElementById('again').onclick=home;
+  }
+  box.onclick=e=>{
+    if(!done&&e.detail>=3&&e.target.classList.contains('flag')){done=true;clearInterval(iv);reveal()}
+  };
+  inp.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||done)return;
+    const v=norm(inp.value);if(!v)return;
+    if(v==='shw'){done=true;clearInterval(iv);reveal();return}
+    if(ok.has(v)){
+      done=true;clearInterval(iv);
+      [523,659,784,1047].forEach((f,i)=>beep(f,.2,'triangle',.25,i*.12));
+      box.innerHTML=`<div class="ok">Correct!</div><div class="ans">${nameEN(code)}</div>${flagImg(code)}
+      <button id="again">Roll again</button>`;
+      document.getElementById('again').onclick=home;
+    }else{
+      beep(150,.25,'sawtooth',.2);inp.style.borderColor='#a00';inp.value='';
+      setTimeout(()=>inp.style.borderColor='',400);
+    }
+  });
+}
+
+document.getElementById('reset').onclick=home;
+home();
+</script>
+</body>
+</html>
