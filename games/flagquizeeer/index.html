@@ -32,6 +32,24 @@ input{width:100%;font:20px Georgia,serif;padding:8px;border:2px inset #999;backg
 .more{left:10px;text-align:left}
 .more a{color:#2b4a8b}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.opt{width:100%;font-size:17px;padding:8px}
+.sb{display:flex;gap:6px;width:100%;justify-content:center}.tm{flex:1;border:3px solid;background:#fff;padding:3px;font-size:13px}.tm b{display:block;font-size:22px}
+label{font-size:17px}input[type=range]{padding:0;border:0;background:none}input[type=checkbox],input[type=radio]{width:auto}
+.sm{font-size:14px;padding:4px 10px}
+.fxo{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}.fxo span{position:absolute;font-size:34px;font-weight:bold;font-family:Georgia,serif}
+.fall span{top:-60px;animation:fall 1.2s ease-in forwards}@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+.rise span{bottom:-60px;animation:rise 1.3s ease-out forwards}@keyframes rise{to{transform:translateY(-115vh) rotate(20deg)}}
+.shuf span{animation:shuf .3s ease-in-out infinite alternate;font-size:42px}@keyframes shuf{to{transform:translate(var(--x),var(--y)) rotate(180deg)}}
+.run span{left:-80px;animation:run 1.2s linear forwards;font-size:64px}@keyframes run{to{transform:translateX(115vw) rotate(10deg)}}
+.pulse span{animation:pul .35s ease-in-out infinite alternate}@keyframes pul{to{transform:scale(1.8)}}
+@keyframes flip{50%{transform:rotateX(180deg) scale(1.5)}100%{transform:rotateX(360deg) scale(1)}}
+@keyframes sw1{50%{transform:translate(35vw,-70px) scale(1.4)}100%{transform:translateX(80vw)}}
+@keyframes sw2{50%{transform:translate(-35vw,70px) scale(1.4)}100%{transform:translateX(-80vw)}}
+.laser,.scan{position:absolute;left:0;width:100%;height:5px;top:0}
+.laser{background:#f22;box-shadow:0 0 22px 10px #f22;animation:lz 1.1s ease-in forwards}@keyframes lz{to{top:100%}}
+.scan{background:#2f2;box-shadow:0 0 18px 8px #2f2;animation:sc 1.4s ease-in-out forwards}@keyframes sc{0%{top:0}35%{top:100%}70%{top:0}100%{top:100%}}
+.flashr{position:absolute;inset:0;background:rgba(255,0,0,.3);animation:fl .15s 8 alternate}@keyframes fl{to{opacity:0}}
+.shake{animation:shk .12s 10}@keyframes shk{25%{transform:translate(-6px,3px)}75%{transform:translate(6px,-3px)}}
 </style>
 </head>
 <body>
@@ -43,13 +61,13 @@ input{width:100%;font:20px Georgia,serif;padding:8px;border:2px inset #999;backg
 <script>
 // ---------- Flag lists by difficulty ----------
 const TIERS={
- EASY:"us tr gb de fr it es jp cn br ca au ru in mx kr eg gr nl se ar pt ch sa ua il dk nz ie pl at be cu id ir".split(" "),
+ EASY:"us tr gb de fr it es jp cn br ca au ru in mx kr eg gr nl se ar pt ch sa".split(" "),
  // well known countries, but not the first ones that come to mind
- AVERAGE:"no rs hr fi hu ro za ng ke ma pk th vn ph my sg cl co pe iq bg sk si ee lv lt is cz tn dz et gh tz ug ve ec uy".split(" "),
+ AVERAGE:"no rs hr pl fi at be ie cz hu ro ua dk za ng ke ma pk id th vn ph my sg nz cl co pe il ir iq cu bg sk si ee lv lt is".split(" "),
  // easier "hard": North America, Asia, plus a few Europe/Middle East ones
- HARD:"cr pa gt hn ni sv do jm tt bs bb ht bd lk np mm kh la mn af jo lb sy kw qa ae om ye bh tw uz kz kg tj tm az ge am by lu mt cy al mk ba me md bo py ly sd sn zm zw mz ao cm ci".split(" "),
+ HARD:"cr pa gt hn ni sv do jm tt bs bb ht bd lk np mm kh la mn af jo lb sy kw qa ae om ye uz kz kg tj tm az ge am by lu mt cy al mk ba me ve ec bo py uy".split(" "),
  // tiny island nations, small African and South American countries
- SUP:"mv km st cv gw gq ss er dj bi rw mw ls sz bw na mg mu sc tl bn fj pg sb vu ws to ki nr tv mh fm pw tg bf ne ml td cf cg ga gm lr sl mr so gy sr bz gd kn lc vc dm ad li mc sm va bt ag bj gn kp".split(" ")
+ SUP:"mv km st cv gw gq ss er dj bi rw mw ls sz bw na mg mu sc tl bn fj pg sb vu ws to ki nr tv mh fm pw tg bf ne ml td cf cg ga gm lr sl mr so gy sr bz gd kn lc vc dm ad li mc sm va bt".split(" ")
 };
 const NAMES={EASY:"Easy",AVERAGE:"Average",HARD:"Hard",SUP:"Supreme-Cruel Abyssal Unfair Doom Madness"};
 // probabilities (%)
@@ -59,12 +77,12 @@ function pickDifficulty(){
   for(const k in WEIGHTS){acc+=WEIGHTS[k];if(r<acc)return k}
   return "HARD";
 }
-const ALIAS={us:["usa","america","united states of america"],gb:["uk","england","britain","great britain"],kr:["korea"],cz:["czechia","czech republic"],ae:["uae"],ci:["ivory coast"],mk:["macedonia"],cg:["congo","republic of the congo"],tl:["east timor"],cv:["cape verde"],sz:["swaziland"],mm:["burma","myanmar"],tr:["turkey","turkiye"],st:["sao tome","sao tome and principe"],fm:["micronesia"],kn:["st kitts and nevis","saint kitts and nevis","st kitts"],lc:["st lucia"],vc:["st vincent","saint vincent","st vincent and the grenadines"],ba:["bosnia"],bs:["bahamas"],gm:["gambia"],va:["vatican","vatican city"]};
+const ALIAS={us:["usa","america","united states of america"],gb:["uk","england","britain","great britain"],kr:["korea"],cz:["czechia","czech republic"],ae:["uae"],ci:["ivory coast"],mk:["macedonia"],cg:["congo","republic of the congo"],tl:["east timor"],cv:["cape verde"],sz:["swaziland"],mm:["burma"],tr:["turkey","turkiye"],st:["sao tome","sao tome and principe"],fm:["micronesia"],kn:["st kitts and nevis","saint kitts and nevis","st kitts"],lc:["st lucia"],vc:["st vincent","saint vincent","st vincent and the grenadines"],ba:["bosnia"],bs:["bahamas"],gm:["gambia"],va:["vatican","vatican city"]};
 
 // ---------- Helpers ----------
 const enN=new Intl.DisplayNames(['en'],{type:'region'});
 const trN=new Intl.DisplayNames(['tr'],{type:'region'});
-const norm=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[-–]/g,' ').replace(/^the /,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const norm=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^the /,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 const nameEN=c=>{try{return enN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}};
 const nameTR=c=>{try{return trN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}};
 const accepted=c=>new Set([norm(nameEN(c)),norm(nameTR(c)),...(ALIAS[c]||[]).map(norm)]);
@@ -99,86 +117,223 @@ function beep(f,d,type='sine',v=.2,when=0){
 function timesUpSound(){for(let i=0;i<4;i++){beep(220,.25,'sawtooth',.25,i*.3);beep(165,.25,'square',.15,i*.3)}}
 
 // ---------- Screens ----------
+const PTS={EASY:3,AVERAGE:4,HARD:5,SUP:6},COL=['#a00000','#2b4a8b','#1b6b1b','#8a6d00'];
+const TVS={'Scramble':'Randomly shuffles all team scores','Invert':'Flip a team\'s score (+23 becomes -23)','Lose & Lose':'Target team\'s next round: correct -5, wrong -10','Swap':'Swap your score with another team','1-Up':'Your next round: correct +10, wrong +6','Taxes':'Steal 15% from every team; 7% of the loot goes to the lowest team','Frenzy':'x2 points for your next 2 rounds','X-Ray':'Shows the first 3 letters on your next round','Reset':'Sets a random team\'s score to 0','All In':'Your next round: win x3, lose -3x'};
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const sg=n=>(n>=0?'+':'')+n;
+function screen(h,label,fn){box.onclick=null;box.innerHTML=h+`<button id="go">${label}</button>`;$('go').onclick=fn}
+function makeQs(n,hard){const u=new Set(),q=[];while(q.length<n){const k=hard?(Math.random()*65<35?'HARD':'SUP'):pickDifficulty(),c=pick(TIERS[k]);if(!u.has(c)){u.add(c);q.push({c,k})}}return q}
+const tag=k=>`<div class="diff ${k}" style="min-height:0;font-size:${k==='SUP'?15:20}px">${NAMES[k]} · ${PTS[k]} pts</div>`;
+const sb=(G,cur)=>`<div class="sb">${G.t.map((t,i)=>`<div class="tm" style="border-color:${COL[i]};${i===cur?'background:#ffe9a8':''}">${t.n}<b>${t.s}</b>${t.tv.length?'📺'+t.tv.length:''}</div>`).join('')}</div>`;
+
 function home(){
   clearT();
-  box.innerHTML=`<h1>Flag Quizeeer</h1><h2>Press ROLL to get a random difficulty</h2>
-  <button class="big" id="roll">ROLL</button>`;
-  document.getElementById('roll').onclick=roll;
+  box.innerHTML=`<h1>Flag Quizeeer</h1><h2>Choose a mode</h2>
+  <button class="big" id="m1" style="font-size:24px;width:80%">Classic</button>
+  <button class="big" id="m2" style="font-size:24px;width:80%">Challenger</button>
+  <button class="big" id="m3" style="font-size:24px;width:80%">Together</button>
+  <button class="big" id="m4" style="font-size:24px;width:80%">Together +</button>`;
+  $('m1').onclick=classic;$('m2').onclick=chalSetup;$('m3').onclick=()=>togSetup(false);$('m4').onclick=()=>togSetup(true);
 }
 
-function roll(){
-  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
-  const final=pickDifficulty();
-  const keys=Object.keys(NAMES);
-  box.innerHTML=`<h1>Rolling...</h1><div class="spin"></div><div class="diff" id="d"></div>`;
-  const d=document.getElementById('d');let i=0;
-  const iv=setInterval(()=>{const k=keys[i++%keys.length];d.className='diff '+k;d.textContent=NAMES[k];beep(300+i*20,.05,'square',.05)},120);
-  timers.push(iv);
-  timers.push(setTimeout(()=>{clearInterval(iv);showDiff(final)},5000));
-}
-
-function showDiff(k){
-  box.innerHTML=`<h2>Difficulty:</h2><div class="diff ${k}">${NAMES[k]}</div><div class="count" id="cd">3</div>`;
-  beep(660,.3,'triangle',.25);
-  let n=3;const cd=document.getElementById('cd');
-  const iv=setInterval(()=>{n--;if(n>0){cd.textContent=n;beep(660,.2,'triangle',.25)}else{clearInterval(iv);beep(990,.4,'triangle',.3);play(k)}},1000);
-  timers.push(iv);
-}
-
-function play(k){
-  const list=TIERS[k];
-  const code=list[Math.floor(Math.random()*list.length)];
-  const ok=accepted(code);
-  box.innerHTML=`<div class="diff ${k}" style="min-height:0;font-size:${k==='SUP'?15:20}px">${NAMES[k]}</div>
-  ${flagImg(code)}
-  <div class="bar"><i id="bar"></i></div><div class="hint" id="tl">20 s</div>
-  <input id="in" placeholder="Which country?" autocomplete="off">
-  <div class="hint">Press Enter to guess. Type <b>shw</b> or triple-click the flag to show the answer.</div>`;
-  const inp=document.getElementById('in');inp.focus();
-  let done=false;const bar=document.getElementById('bar'),tl=document.getElementById('tl');
-  const t0=Date.now();
+// ----- core question screen -----
+function ask(q,o){
+  const code=q.c,ok=accepted(code),mode=o.mode;
+  let opts='';
+  if(mode==='type')opts=`<input id="in" placeholder="Which country?" autocomplete="off"><div class="hint">Enter to guess. Type <b>shw</b> to show the answer${o.tc?' or triple-click the flag':''}.</div>`;
+  else if(mode==='choice'){const names=new Set([nameEN(code)]);const pool=sh(TIERS[q.k]);for(const c of pool){if(names.size>=4)break;names.add(nameEN(c))}opts=sh([...names]).map(n=>`<button class="opt">${n}</button>`).join('')}
+  else opts=`<button id="rv">REVEAL ANSWER</button>`;
+  box.innerHTML=`${o.head?`<div class="hint">${o.head}</div>`:''}${tag(q.k)}${flagImg(code)}
+  ${o.xray?`<div class="hint"><b>X-RAY:</b> starts with "${nameEN(code).slice(0,3)}"</div>`:''}
+  <div class="bar"><i id="bar"></i></div><div class="hint" id="tl">20 s</div>${opts}`;
+  let done=false;const t0=Date.now();
+  const fin=r=>{if(done)return;done=true;clearInterval(iv);box.onclick=null;o.cb(r)};
   const iv=setInterval(()=>{
     const left=20-(Date.now()-t0)/1000;
-    bar.style.width=Math.max(0,left/20*100)+'%';
-    tl.textContent=Math.max(0,Math.ceil(left))+' s';
+    $('bar').style.width=Math.max(0,left/20*100)+'%';$('tl').textContent=Math.max(0,Math.ceil(left))+' s';
     if(left<=5&&left>0&&Math.abs(left-Math.round(left))<.06)beep(800,.08,'square',.08);
-    if(left<=0&&!done){done=true;clearInterval(iv);times()}
+    if(left<=0){timesUpSound();fin('to')}
   },100);
   timers.push(iv);
-
-  function reveal(){
-    box.innerHTML=`<div class="hint">ANSWER</div><div class="ans">${nameEN(code)}</div>${flagImg(code)}
-    <button id="again">Roll again</button>`;
-    document.getElementById('again').onclick=home;
-  }
-  function times(){
-    timesUpSound();
-    box.innerHTML=`<div class="times">TIMES UP!</div>${flagImg(code,'opacity:.45')}
-    <div class="row"><button id="show">SHOW</button><button id="again">Roll again</button></div>`;
-    document.getElementById('show').onclick=reveal;
-    document.getElementById('again').onclick=home;
-  }
-  box.onclick=e=>{
-    if(!done&&e.detail>=3&&e.target.classList.contains('flag')){done=true;clearInterval(iv);reveal()}
-  };
-  inp.addEventListener('keydown',e=>{
-    if(e.key!=='Enter'||done)return;
-    const v=norm(inp.value);if(!v)return;
-    if(v==='shw'){done=true;clearInterval(iv);reveal();return}
-    if(ok.has(v)){
-      done=true;clearInterval(iv);
-      [523,659,784,1047].forEach((f,i)=>beep(f,.2,'triangle',.25,i*.12));
-      box.innerHTML=`<div class="ok">Correct!</div><div class="ans">${nameEN(code)}</div>${flagImg(code)}
-      <button id="again">Roll again</button>`;
-      document.getElementById('again').onclick=home;
-    }else{
-      beep(150,.25,'sawtooth',.2);inp.style.borderColor='#a00';inp.value='';
-      setTimeout(()=>inp.style.borderColor='',400);
-    }
-  });
+  if(o.tc)box.onclick=e=>{if(e.detail>=3&&e.target.classList.contains('flag'))fin('shw')};
+  if(mode==='type'){const inp=$('in');inp.focus();inp.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||done)return;const v=norm(inp.value);if(!v)return;
+    if(v==='shw')return fin('shw');
+    if(ok.has(v))return fin('ok');
+    beep(150,.25,'sawtooth',.2);inp.style.borderColor='#a00';inp.value='';setTimeout(()=>inp.style.borderColor='',400)})}
+  else if(mode==='choice')box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>fin(b.textContent===nameEN(code)?'ok':'no'));
+  else $('rv').onclick=()=>{done=true;clearInterval(iv);
+    box.innerHTML=`<div class="hint">ANSWER</div><div class="ans">${nameEN(code)}</div>${flagImg(code)}<div class="row"><button id="y">✔ Correct</button><button id="n">✘ Wrong</button></div>`;
+    $('y').onclick=()=>o.cb('ok');$('n').onclick=()=>o.cb('no')};
+}
+function res(q,r,extra,label,next){
+  const n=nameEN(q.c);
+  const top=r==='ok'?`<div class="ok">Correct!</div>`:`<div class="times" style="font-size:36px">${r==='to'?'TIMES UP!':r==='shw'?'REVEALED':'WRONG'}</div>`;
+  screen(`${top}<div class="ans">${n}</div>${flagImg(q.c)}${extra?`<div class="ans" style="font-size:22px">${extra}</div>`:''}`,label,next);
+  if(r==='ok')[523,659,784,1047].forEach((f,i)=>beep(f,.2,'triangle',.25,i*.12));
 }
 
-document.getElementById('reset').onclick=home;
+// ----- Classic -----
+function classic(){
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const final=pickDifficulty();const keys=Object.keys(NAMES);
+  box.innerHTML=`<h1>Rolling...</h1><div class="spin"></div><div class="diff" id="d"></div>`;
+  const d=$('d');let i=0;
+  const iv=setInterval(()=>{const k=keys[i++%keys.length];d.className='diff '+k;d.textContent=NAMES[k];beep(300+i*20,.05,'square',.05)},120);
+  timers.push(iv);
+  timers.push(setTimeout(()=>{clearInterval(iv);classicDiff(final)},5000));
+}
+function classicDiff(k){
+  box.innerHTML=`<h2>Difficulty:</h2><div class="diff ${k}">${NAMES[k]}</div><div class="count" id="cd">3</div>`;
+  beep(660,.3,'triangle',.25);let n=3;
+  const iv=setInterval(()=>{n--;if(n>0){$('cd').textContent=n;beep(660,.2,'triangle',.25)}else{clearInterval(iv);beep(990,.4,'triangle',.3);classicPlay(k)}},1000);
+  timers.push(iv);
+}
+function classicPlay(k){
+  const q={c:pick(TIERS[k]),k};
+  ask(q,{mode:'type',tc:true,cb:r=>{
+    if(r==='to'){box.innerHTML=`<div class="times">TIMES UP!</div>${flagImg(q.c,'opacity:.45')}<div class="row"><button id="s">SHOW</button><button id="a">Roll again</button></div>`;
+      $('s').onclick=()=>res(q,'shw','','Roll again',home);$('a').onclick=home}
+    else res(q,r==='shw'?'shw':'ok','','Roll again',home)}});
+}
+
+// ----- Challenger -----
+function chalSetup(){
+  box.innerHTML=`<h1>Challenger</h1><label>Questions: <b id="rn">10</b></label><input type="range" id="rs" min="5" max="20" value="10">
+  <label><input type="checkbox" id="hd"> Only hard and above</label>
+  <div class="hint">Easy 3 · Average 4 · Hard 5 · Supreme 6 pts. <b>shw</b> costs 5 pts. No triple-click.</div>
+  <div class="row"><button id="b">Back</button><button id="go">START</button></div>`;
+  $('rs').oninput=()=>$('rn').textContent=$('rs').value;$('b').onclick=home;
+  $('go').onclick=()=>{audio=audio||new (window.AudioContext||window.webkitAudioContext)();chal(+$('rs').value,$('hd').checked)};
+}
+function chal(n,hard){
+  const qs=makeQs(n,hard);let i=0,score=0;
+  const next=()=>{
+    if(i>=n){const best=n*(hard?6:6);return screen(`<h1>Finished!</h1><div class="count">${score}</div><h2>points</h2>`,'Menu',home)}
+    const q=qs[i];
+    ask(q,{mode:'type',head:`Question ${i+1}/${n} · Score ${score}`,cb:r=>{
+      const d=r==='ok'?PTS[q.k]:r==='shw'?-5:0;score+=d;
+      res(q,r,`${sg(d)} pts · Total ${score}`,i+1>=n?'Finish':'Next',()=>{i++;next()})}});
+  };next();
+}
+
+// ----- Together / Together + -----
+function togSetup(plus){
+  box.innerHTML=`<h1>Together${plus?' +':''}</h1>
+  <label>Teams: <b id="tn">2</b></label><input type="range" id="ts" min="2" max="4" value="2">
+  <label>Questions: <b id="rn">2</b> <span class="hint" id="pt"></span></label><input type="range" id="rs">
+  <div class="row"><label><input type="radio" name="am" value="choice" checked> 4 options</label><label><input type="radio" name="am" value="check"> Check</label><label><input type="radio" name="am" value="type"> Type</label></div>
+  <label><input type="checkbox" id="hd"> Only hard and above</label>
+  <div class="row"><button id="b">Back</button><button id="go">START</button></div>`;
+  const upd=()=>{const n=+$('ts').value,mx=Math.floor(24/n)*n,old=+$('rs').value||n;
+    $('tn').textContent=n;$('rs').min=n;$('rs').max=mx;$('rs').step=n;
+    $('rs').value=Math.max(n,Math.min(mx,Math.round(old/n)*n));$('rn').textContent=$('rs').value;$('pt').textContent=`(${$('rs').value/n} per team)`};
+  $('ts').oninput=upd;$('rs').oninput=upd;upd();$('b').onclick=home;
+  $('go').onclick=()=>{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    const n=+$('ts').value,G={plus,n,am:document.querySelector('[name=am]:checked').value,i:0,
+      t:Array.from({length:n},(_,i)=>({n:'Team '+(i+1),s:0,tv:[],fx:{}})),qs:makeQs(+$('rs').value,$('hd').checked)};
+    turn(G)};
+}
+function turn(G){
+  if(G.i>=G.qs.length)return tEnd(G);
+  const ti=G.i%G.n,t=G.t[ti],q=G.qs[G.i];
+  box.onclick=null;
+  box.innerHTML=`${sb(G,ti)}<div class="hint">Round ${G.i+1}/${G.qs.length}</div><div class="ans" style="color:${COL[ti]}">${t.n}'s turn</div>
+  ${t.tv.length?`<div class="hint">Your TVs (tap to use):</div><div class="row">${t.tv.map((v,x)=>`<button class="sm" data-x="${x}" title="${TVS[v]}">📺 ${v}</button>`).join('')}</div>`:''}
+  ${t.fx.frenzy?'<div class="hint">🔥 Frenzy x2 active</div>':''}<button id="go">START</button>`;
+  box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const v=t.tv.splice(+b.dataset.x,1)[0];useTV(G,ti,v,()=>turn(G))});
+  $('go').onclick=()=>ask(q,{mode:G.am,xray:t.fx.xray,head:`${t.n} · Round ${G.i+1}/${G.qs.length}`,cb:r=>after(G,ti,q,r)});
+}
+function after(G,ti,q,r){
+  const t=G.t[ti],ok=r==='ok',b=PTS[q.k],f=t.fx;let d=0;
+  if(ok)d=b*(f.frenzy?2:1);
+  if(f.allin)d=ok?b*3*(f.frenzy?2:1):-3*b;
+  if(f.lose)d+=ok?-5:-10;
+  if(f.up)d+=ok?10:6;
+  if(f.frenzy)f.frenzy--;
+  t.fx={frenzy:f.frenzy||0};if(!t.fx.frenzy)delete t.fx.frenzy;
+  t.s+=d;G.last=d;
+  res(q,r,`${t.n}: ${sg(d)} pts`,G.plus?'Continue':(G.i+1>=G.qs.length?'Results':'Next'),()=>G.plus?tvRoll(G,ti,ok):(G.i++,turn(G)));
+}
+function tvRoll(G,ti,ok){
+  const t=G.t[ti];
+  const pop=()=>{
+    if(ok&&Math.random()<.15){
+      const o=G.t.map((_,i)=>i).filter(i=>i!==ti),j=pick(o),x=G.t[j];
+      const kind=pick(['jackpot','share','ate','oops','steal']);let h;
+      if(kind==='jackpot'){t.s+=30;h='🎰 <b>You just hit the jackpot!</b><br>+30 points'}
+      else if(kind==='share'){t.s-=10;x.s+=10;h=`🤝 <b>Sharing is caring</b><br>You must give 10 points to ${x.n}`}
+      else if(kind==='ate'){t.s-=G.last;h='🟡 <b>PAC-MAN ate your points</b><br>You get 0 points for this round'}
+      else if(kind==='oops'){t.s=0;h='😬 <b>Oops! Reset.</b><br>Your score is now 0'}
+      else{t.s+=12;x.s-=12;h=`🕵️ <b>Stole points from RANDOM team</b><br>+12 points (from ${x.n})`}
+      return anim(kind==='share'?'share':kind==='ate'?'ate':kind==='oops'?'oops':kind==='steal'?'steal':'jackpot',()=>screen(`<h1>POP-UP</h1><div class="ans" style="font-size:24px">${h}</div>${sb(G,ti)}`,'OK',nxt));
+    }
+    nxt();
+  };
+  const nxt=()=>{G.i++;turn(G)};
+  if(Math.random()<.25){
+    const v=pick(Object.keys(TVS));
+    box.innerHTML=`<h1>📺 TV won!</h1><div class="ans">${v}</div><div class="hint">${TVS[v]}</div><h2>Use it now?</h2><div class="row"><button id="u">USE</button><button id="k">KEEP</button></div>`;
+    $('u').onclick=()=>useTV(G,ti,v,pop);
+    $('k').onclick=()=>{t.tv.push(v);pop()};
+  }else pop();
+}
+function pickTeam(G,title,ti,self,cb){
+  box.innerHTML=`<h2>${title}</h2>${sb(G,ti)}<div class="row">${G.t.map((x,i)=>(self||i!==ti)?`<button data-i="${i}" style="border-color:${COL[i]}">${x.n}</button>`:'').join('')}</div>`;
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>cb(+b.dataset.i));
+}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const P=(e,n,x)=>Array.from({length:n},()=>`<span style="left:${rnd(0,92)}%;animation-delay:${rnd(0,.6)}s;${x?x():''}">${typeof e==='function'?e():e}</span>`).join('');
+const F={
+ 'Scramble':['shuf',()=>P(()=>pick(['12','-5','30','7','0','21','-9','🔀']),18,()=>`top:${rnd(0,85)}%;--x:${rnd(-120,120)}px;--y:${rnd(-120,120)}px`),1500,0,[400,.5,'square']],
+ 'Invert':['',()=>'<span style="left:42%;top:38%;font-size:110px;animation:flip 1.3s ease-in-out">🙃</span>',1300],
+ 'Swap':['',()=>'<span style="top:45%;left:5%;font-size:64px;animation:sw1 1.2s ease-in-out forwards">🟥</span><span style="top:45%;right:5%;font-size:64px;animation:sw2 1.2s ease-in-out forwards">🟦</span>',1250],
+ 'Taxes':['fall',()=>P('💰',22),1400],
+ 'Frenzy':['rise',()=>P('🔥',18,()=>'font-size:44px'),1500],
+ 'X-Ray':['',()=>'<div class="scan"></div>'+P('🔍',1,()=>'top:40%;font-size:80px'),1450],
+ 'Reset':['',()=>'<div class="flashr"></div><div class="laser"></div>',1300,1,[110,1,'sawtooth']],
+ '1-Up':['rise',()=>P('🍄',8,()=>'font-size:50px')+'<span style="left:40%;top:45%;font-size:56px;color:#1b6b1b;animation:pul .3s infinite alternate">1UP</span>',1400],
+ 'Lose & Lose':['fall',()=>P('💀',14),1300,1],
+ 'All In':['fall',()=>P(()=>pick(['🎲','🪙','🃏']),22),1400],
+ 'jackpot':['fall',()=>P(()=>pick(['🎉','🪙','💰','✨']),32),1600],
+ 'share':['rise',()=>P('🎁',12),1400],
+ 'ate':['run',()=>P('🟡',1,()=>'top:42%'),1250,1],
+ 'oops':['fall',()=>P('💥',12),1200,1,[100,.6,'sawtooth']],
+ 'steal':['run',()=>P('🕵️',1,()=>'top:42%'),1250]
+};
+function anim(k,cb){
+  const a=F[k];if(!a)return cb();
+  const d=document.createElement('div');d.className='fxo '+a[0];d.innerHTML=a[1]();document.body.appendChild(d);
+  if(a[3])box.classList.add('shake');
+  if(a[4])beep(a[4][0],a[4][1],a[4][2],.2);
+  setTimeout(()=>{d.remove();box.classList.remove('shake');cb()},a[2]||1300);
+}
+function useTV(G,ti,v,done){
+  const t=G.t[ti],fin=m=>anim(v,()=>screen(`<h1>📺 ${v}</h1><div class="ans" style="font-size:22px">${m}</div>${sb(G,ti)}`,'OK',done));
+  switch(v){
+    case 'Scramble':{const s=sh(G.t.map(x=>x.s));G.t.forEach((x,i)=>x.s=s[i]);return fin('All scores were shuffled!')}
+    case 'Invert':return pickTeam(G,'Invert whose score?',ti,true,j=>{G.t[j].s=-G.t[j].s;fin(`${G.t[j].n} is now ${G.t[j].s}`)});
+    case 'Swap':return pickTeam(G,'Swap with which team?',ti,false,j=>{[t.s,G.t[j].s]=[G.t[j].s,t.s];fin(`Swapped with ${G.t[j].n}`)});
+    case 'Lose & Lose':return pickTeam(G,'Target which team?',ti,false,j=>{G.t[j].fx.lose=1;fin(`${G.t[j].n}'s next round: -5 if correct, -10 if wrong`)});
+    case '1-Up':t.fx.up=1;return fin('Next round: +10 if correct, +6 if wrong');
+    case 'Frenzy':t.fx.frenzy=2;return fin('x2 points for 2 rounds!');
+    case 'X-Ray':t.fx.xray=1;return fin('Next round shows the first 3 letters');
+    case 'All In':t.fx.allin=1;return fin('Next round: win x3 or lose 3x!');
+    case 'Reset':{const x=pick(G.t);x.s=0;return fin(`${x.n} was reset to 0`)}
+    case 'Taxes':{let sum=0;G.t.forEach((x,i)=>{if(i!==ti){const c=Math.floor(Math.max(0,x.s)*.15);x.s-=c;sum+=c}});
+      const g=Math.floor(sum*.07),low=G.t.reduce((a,b)=>b.s<a.s?b:a);t.s+=sum-g;low.s+=g;return fin(`Collected ${sum}. ${low.n} (lowest) got ${g}.`)}
+  }
+}
+function tEnd(G){
+  const r=G.t.slice().sort((a,b)=>b.s-a.s),top=r.filter(x=>x.s===r[0].s);
+  screen(`<h1>Game Over</h1><h2>${top.length>1?'Tie: '+top.map(x=>x.n).join(' & '):'🏆 '+r[0].n+' wins!'}</h2>
+  ${r.map(x=>`<div class="ans" style="font-size:22px">${x.n}: ${x.s}</div>`).join('')}`,'Menu',home);
+  [523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.25,i*.15));
+}
+
+$('reset').onclick=home;
 home();
 </script>
 </body>
