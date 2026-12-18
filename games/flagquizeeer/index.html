@@ -89,7 +89,8 @@ const trN=new Intl.DisplayNames(['tr'],{type:'region'});
 const norm=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^the /,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 const nameEN=c=>{try{return enN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}};
 const nameTR=c=>{try{return trN.of(c.toUpperCase())}catch(e){return c.toUpperCase()}};
-const accepted=c=>new Set([norm(nameEN(c)),norm(nameTR(c)),...(ALIAS[c]||[]).map(norm)]);
+const ALIASTR={us:["abd","amerika","birlesik devletler","amerika birlesik devletleri"],gb:["ingiltere","birlesik krallik","buyuk britanya"],kr:["kore","guney kore"],cz:["cek cumhuriyeti","cekya"],ae:["bae","birlesik arap emirlikleri"],mk:["makedonya","kuzey makedonya"],cg:["kongo","kongo cumhuriyeti","kongo brazavil"],tl:["dogu timor"],cv:["yesil burun","yesil burun adalari","cabo verde"],sz:["svaziland","esvatini"],mm:["burma","myanmar"],st:["sao tome ve principe","sao tome"],fm:["mikronezya"],kn:["saint kitts ve nevis","st kitts ve nevis"],lc:["saint lucia","st lucia"],vc:["saint vincent ve grenadinler","st vincent"],ba:["bosna","bosna hersek"],bs:["bahama","bahamalar"],gm:["gambiya"],va:["vatikan"],li:["lihtenstayn"],mr:["moritanya","muritanya"],mu:["moritus","mauritius"],tt:["trinidad ve tobago","trinidad"],pg:["papua yeni gine"],sb:["solomon adalari"],mh:["marshall adalari"],gq:["ekvator ginesi"],gw:["gine bissau"],ss:["guney sudan"],cf:["orta afrika cumhuriyeti"],td:["cad"],ne:["nijer"],bt:["butan"]};
+const accepted=c=>new Set([norm(nameEN(c)),norm(nameTR(c)),...(ALIAS[c]||[]).map(norm),...(ALIASTR[c]||[]).map(norm)]);
 
 const SRC=[
  c=>`https://flagcdn.com/w640/${c}.png`,
