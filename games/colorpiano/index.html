@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>Color Piano</title>
-<meta name="claude:search" content="Color Piano: 1-7 tuşlarına basınca ekranda büyük renkli bir daire ve altında nota adı (do, re, mi...) görünür. Notalar sesli çalınır, si sadece yazılır. Piyano oyuncağı gibi.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{color-scheme:light;--bg:#f3efe6;--ink:#1c1a17;--btn:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -29,7 +28,7 @@ footer .r{font-weight:800}
 </style>
 </head>
 <body>
-<div id="menu" hidden><div class="box"><h2>Menü</h2><button id="snd">🔇 Ses: Kapalı</button><button id="thm">🌙 Tema: Light</button><button id="close">Kapat</button></div></div>
+<div id="menu" hidden><div class="box"><h2>Menü</h2><button id="snd">🔊 Ses: Açık</button><button id="thm">🌙 Tema: Light</button><button id="close">Kapat</button></div></div>
 <h1>Color Piano</h1>
 <main>
   <div id="circle"></div>
@@ -50,7 +49,7 @@ const notes={
  '7':{n:'si',c:'#ffd400',f:493.88}
 };
 const circle=document.getElementById('circle'),label=document.getElementById('label'),hint=document.getElementById('hint');
-let ctx=null,cur=null,soundOn=false,seq='',stT=null;
+let ctx=null,cur=null,soundOn=true,seq='',stT=null;
 function beep(f){
   try{
     ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume();
@@ -74,8 +73,8 @@ function render(){
   const dark=document.documentElement.dataset.theme==='dark';
   circle.style.background=cur.c;
   let b='6px solid transparent';
-  if(cur.n==='la'&&!dark)b='6px solid #1c1a17'; // beyazın çerçevesi sadece light modda
-  if(cur.n==='sol'&&dark)b='6px solid #f3efe6'; // siyahın çerçevesi sadece dark modda
+  if(cur.n==='la'&&!dark)b='6px solid #1c1a17';
+  if(cur.n==='sol'&&dark)b='6px solid #f3efe6';
   circle.style.border=b;
 }
 function status(t){
